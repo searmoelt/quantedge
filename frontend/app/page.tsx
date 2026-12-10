@@ -62,6 +62,22 @@ const MODULES: Record<ModuleKey, ModuleConfig> = {
   },
 };
 
+/** Appears when a request takes long, e.g. while the free-tier backend wakes up from sleep. */
+function SlowStartHint() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setSlow(true), 4000);
+    return () => clearTimeout(id);
+  }, []);
+  if (!slow) return null;
+  return (
+    <p className="mt-4 max-w-sm text-center text-xs font-medium text-slate-400">
+      The demo server runs on a free plan and goes to sleep when idle. The first request can take up to a minute to
+      wake it up. After that, results load quickly.
+    </p>
+  );
+}
+
 interface Result {
   key: string;
   data?: StatsResponse;
@@ -221,6 +237,7 @@ export default function Page() {
               <div className="flex h-[380px] flex-col items-center justify-center">
                 <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
                 <p className="animate-pulse text-sm font-bold text-slate-500">Loading market data…</p>
+                <SlowStartHint />
               </div>
             )}
             {error && (
